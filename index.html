@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HKDSE Chemistry Hub Pro — Complete 5** English Edition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
+    .periodic-grid { display: grid; grid-template-columns: repeat(18, minmax(46px, 1fr)); gap: 4px; }
+    .periodic-wrapper { overflow-x: auto; padding-bottom: 8px; }
+    .glass-header { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    @media print { header, aside, #notesDrawer, #notesDrawerOverlay, #toast, .no-print { display: none !important; } main { padding: 0 !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-40 glass-header bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button id="menuToggle" class="lg:hidden p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Open menu">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchView('overview')">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 via-indigo-600 to-fuchsia-600 flex items-center justify-center text-white font-bold shadow">⚗️</div>
+          <div>
+            <span class="font-bold text-base sm:text-lg tracking-tight">HKDSE Chemistry Hub <span class="text-cyan-600 dark:text-cyan-400">EN</span></span>
+            <span class="hidden sm:inline-block ml-2 text-[11px] font-mono px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20">5** Studio</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex-1 max-w-md hidden md:block relative">
+        <input id="globalSearch" type="text" placeholder="Search topics, keywords, reagents, notes..."
+          class="w-full pl-10 pr-4 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500" />
+        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <div id="searchResults" class="hidden absolute left-0 right-0 mt-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl max-h-80 overflow-y-auto z-50"></div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="switchView('planner')" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition hidden sm:inline-flex items-center gap-1">
+          <span>🗓️</span><span>Planner</span>
+        </button>
+        <button id="openNotesDrawerBtn" class="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold transition flex items-center gap-1.5">
+          <span>➕</span><span class="hidden sm:inline">Add Note</span>
+        </button>
+        <div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-medium">
+          <span class="text-slate-500">Progress</span>
+          <span id="headerProgressText" class="font-mono font-bold text-cyan-600 dark:text-cyan-400">0%</span>
+        </div>
+        <button id="themeToggle" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Toggle theme">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-[1440px] mx-auto flex">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-16 left-0 z-30 h-[calc(100vh-4rem)] w-72 shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 overflow-y-auto transition-transform duration-200 -translate-x-full lg:translate-x-0 p-4 space-y-5">
+      <div>
+        <p class="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Studio & Workbenches</p>
+        <nav class="space-y-0.5 text-sm">
+          <button data-nav="overview" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">🏠 <span>Overview Dashboard</span></button>
+          <button data-nav="aitutor" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">🤖 <span>AI Chemistry Tutor</span></button>
+          <button data-nav="aigrader" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">🧑‍🏫 <span>AI Paper Grader (PDF/Photo)</span></button>
+          <button data-nav="pastpapers" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">📚 <span>Past Papers (2012–2026)</span></button>
+          <button data-nav="mockexam" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">⏱️ <span>Timed Mock Exam</span></button>
+          <button data-nav="electivelab" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">🧪 <span>Elective Lab (IR/MS/Ea)</span></button>
+          <button data-nav="qualgame" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">🕵️ <span>Qualitative Analysis Game</span></button>
+          <button data-nav="synthmap" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">🗺️ <span>Synthesis & Retrosynthesis</span></button>
+          <button data-nav="curlyarrows" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">🏹 <span>Curly Arrows Mechanisms</span></button>
+          <button data-nav="calclab" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">🧮 <span>Molarity & s.f. Calculator</span></button>
+          <button data-nav="databook" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">📖 <span>E° Table & Constants</span></button>
+          <button data-nav="noteslog" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left justify-between">
+            <span>📒 Key Notes Bank</span>
+            <span id="customNotesBadge" class="text-xs font-mono px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300">0</span>
+          </button>
+          <button data-nav="periodic" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">⚛️ <span>Periodic Table (1–36)</span></button>
+          <button data-nav="planner" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left">🗓️ <span>Planner & Export</span></button>
+          <button data-nav="errors" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left justify-between">
+            <span>📓 Error Log</span>
+            <span id="errorCountBadge" class="text-xs font-mono px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-600 dark:text-rose-300">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <div>
+        <p class="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">12 Core Topics</p>
+        <nav id="coreNav" class="space-y-0.5 text-sm"></nav>
+      </div>
+
+      <div>
+        <p class="px-3 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">3 Elective Topics</p>
+        <nav id="electiveNav" class="space-y-0.5 text-sm"></nav>
+      </div>
+
+      <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
+        <button id="restoreDefaultNotesBtn" class="w-full px-3 py-2 text-xs text-cyan-700 dark:text-cyan-300 hover:bg-cyan-50 dark:hover:bg-cyan-950/40 rounded-xl transition text-left">
+          ♻️ Restore 30 Default Key Notes
+        </button>
+        <button id="resetProgressBtn" class="w-full px-3 py-2 text-xs text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 rounded-xl transition text-left">
+          🗑️ Reset Local Progress
+        </button>
+      </div>
+    </aside>
+
+    <div id="sidebarOverlay" class="fixed inset-0 z-20 bg-slate-950/50 hidden lg:hidden"></div>
+    <main id="mainContent" class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 space-y-6"></main>
+  </div>
+
+  <!-- Quick Add Note Drawer -->
+  <div id="notesDrawerOverlay" class="fixed inset-0 z-50 bg-slate-950/50 hidden"></div>
+  <aside id="notesDrawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 shadow-2xl transform translate-x-full transition-transform duration-200 flex flex-col">
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <div>
+        <h2 class="font-bold text-base">➕ Add Custom Note</h2>
+        <p class="text-xs text-slate-500">Saved locally and merged into the selected topic</p>
+      </div>
+      <button id="closeNotesDrawerBtn" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+    </div>
+    <form id="quickNoteForm" class="p-4 space-y-3 overflow-y-auto flex-1">
+      <div>
+        <label class="text-xs font-medium text-slate-500">Topic</label>
+        <select id="qNoteTopic" class="w-full mt-1 px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></select>
+      </div>
+      <div>
+        <label class="text-xs font-medium text-slate-500">Category</label>
+        <select id="qNoteType" class="w-full mt-1 px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <option value="keyword">Marking Keyword</option>
+          <option value="trap">Exam Trap</option>
+          <option value="equation">Equation / Formula</option>
+          <option value="mechanism">Mechanism</option>
+          <option value="apparatus">Apparatus / Setup</option>
+        </select>
+      </div>
+      <div>
+        <label class="text-xs font-medium text-slate-500">Title</label>
+        <input id="qNoteTitle" required type="text" placeholder="e.g., Back titration rinsing error" class="w-full mt-1 px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+      </div>
+      <div>
+        <label class="text-xs font-medium text-slate-500">Content</label>
+        <textarea id="qNoteBody" required rows="5" placeholder="Write conditions, colour changes, or 5** wording..." class="w-full mt-1 px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea>
+      </div>
+      <button type="submit" class="w-full py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-sm">Save Note</button>
+    </form>
+  </aside>
+
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-sm font-medium shadow-lg"></div>
+
+  <script>
+    const SYLLABUS = [
+      { id:'c1', type:'core', code:'Core 1', icon:'🌍', title:'Planet Earth', summary:'Atmosphere, oceans, rocks and physical separation methods.', apparatus:'Distillation, fractional distillation, crystallisation', reagents:'AgNO₃(aq), BaCl₂(aq)', colors:'AgCl white ppt', traps:'Confusing physical vs chemical change; omitting filtration before crystallisation.', modelAnswer:'Dissolve the solid in water, filter to remove insoluble impurities, heat the filtrate to obtain a saturated solution, cool to crystallise, filter and wash crystals with a small amount of cold distilled water.', keywords:['Fractional distillation','Crystallisation','Flame test','Physical change'] },
+      { id:'c2', type:'core', code:'Core 2', icon:'⚛️', title:'Microscopic World I', summary:'Atomic structure, bonding, giant vs simple structures.', apparatus:'Molecular models', reagents:'Distilled water', colors:'N/A', traps:'Saying "it has electrons/ions" instead of "delocalised electrons / mobile ions".', modelAnswer:'In solid state, ions in the giant ionic structure are held in fixed positions and cannot move freely. When molten or dissolved in water, the ions become mobile and can conduct electricity.', keywords:['Delocalised electrons','Mobile ions','Giant covalent','Van der Waals'] },
+      { id:'c3', type:'core', code:'Core 3', icon:'🔩', title:'Metals', summary:'Reactivity series, extraction, mole calculations and rusting.', apparatus:'Reduction setup, titration', reagents:'Dilute acids, O₂, CuSO₄(aq)', colors:'Rust reddish-brown', traps:'Forgetting limiting reactant; explaining cathodic protection inaccurately.', modelAnswer:'Zinc is more reactive than iron, so it loses electrons preferentially (sacrificial protection) and supplies electrons to iron, preventing Fe from oxidising to Fe²⁺.', keywords:['Limiting reactant','Sacrificial protection','Mole ratio','Empirical formula'] },
+      { id:'c4', type:'core', code:'Core 4', icon:'🧪', title:'Acids & Bases', summary:'Strong/weak acids, pH, titration and salt preparation.', apparatus:'Burette, pipette, conical flask', reagents:'Phenolphthalein, methyl orange', colors:'Phenolphthalein: colourless ↔ pink', traps:'Weak acid + strong alkali ΔH is less exothermic than -57 kJ mol⁻¹.', modelAnswer:'A weak acid only ionises partially in water. During neutralisation, some heat energy is absorbed to promote further ionisation of the remaining acid molecules, so the net heat released is smaller.', keywords:['Partial ionisation','Equivalence point','Standard solution','Back titration'] },
+      { id:'c5', type:'core', code:'Core 5', icon:'⛽', title:'Fossil Fuels & Carbon Compounds', summary:'Fractional distillation, alkanes, alkenes, addition polymerisation.', apparatus:'Catalytic cracking setup', reagents:'Br₂(in organic solvent), acidified KMnO₄', colors:'Br₂ orange→colourless; KMnO₄ purple→colourless', traps:'Writing UV light is needed for alkene + Br₂ (it occurs in the dark).', modelAnswer:'In the dark at room temperature, orange bromine solution rapidly decolourises upon adding the alkene, confirming the presence of a C=C double bond.', keywords:['Cracking','Free radical substitution','Electrophilic addition','Homologous series'] },
+      { id:'c6', type:'core', code:'Core 6', icon:'❄️', title:'Microscopic World II', summary:'VSEPR shapes, polarity, hydrogen bonding and density of ice.', apparatus:'3D molecular models', reagents:'Water, ethanol', colors:'N/A', traps:'Assuming polar bonds always make a polar molecule.', modelAnswer:'In ice, water molecules are held by hydrogen bonds in an open hexagonal lattice structure. This occupies a larger volume than liquid water, resulting in lower density.', keywords:['VSEPR','Dipole moment','Hydrogen bond','Lone pair'] },
+      { id:'c7', type:'core', code:'Core 7', icon:'🔋', title:'Redox & Chemical Cells', summary:'Oxidation numbers, salt bridge, fuel cells and electrolysis.', apparatus:'Salt bridge, Pt electrodes', reagents:'KMnO₄, K₂Cr₂O₇, KI', colors:'Cr₂O₇²⁻ orange→green', traps:'Writing electrons pass through the salt bridge (ions do!).', modelAnswer:'The salt bridge provides mobile ions to flow into the two half-cells to maintain electrical neutrality and completes the external circuit.', keywords:['Electrical neutrality','Salt bridge','Preferential discharge','Anode oxidation'] },
+      { id:'c8', type:'core', code:'Core 8', icon:'🔥', title:'Chemical Reactions & Energy', summary:'Enthalpy changes, calorimetry and Hess’s Law cycles.', apparatus:'Polystyrene cup calorimeter', reagents:'Acid/alkali solutions', colors:'N/A', traps:'Wrong arrow direction in Hess cycle; omitting state symbols.', modelAnswer:'By Hess’s Law, the total enthalpy change of a reaction depends only on the initial and final states, independent of the pathway taken.', keywords:['Hess’s Law','Standard enthalpy','Heat loss','Specific heat capacity'] },
+      { id:'c9', type:'core', code:'Core 9', icon:'⚡', title:'Rate of Reaction', summary:'Collision theory, catalysts and molar volume of gases.', apparatus:'Gas syringe, inverted measuring cylinder', reagents:'MnO₂(s), H₂O₂(aq)', colors:'N/A', traps:'Forgetting to mention "fraction of effective collisions with energy ≥ Eₐ".', modelAnswer:'A catalyst provides an alternative reaction pathway with a lower activation energy (Eₐ), so a greater fraction of colliding molecules possess energy ≥ Eₐ.', keywords:['Effective collision','Activation energy','Catalyst','Molar volume'] },
+      { id:'c10', type:'core', code:'Core 10', icon:'⚖️', title:'Chemical Equilibrium', summary:'Kc expressions, ICE tables and Le Chatelier’s Principle.', apparatus:'Water bath', reagents:'Fe³⁺/SCN⁻, NO₂/N₂O₄', colors:'FeSCN²⁺ blood red', traps:'Including pure solids/liquids in Kc; thinking pressure changes Kc.', modelAnswer:'Increasing pressure shifts the equilibrium position to the side with fewer moles of gas to reduce the pressure. Kc remains unchanged at constant temperature.', keywords:['Kc','Le Chatelier','Dynamic equilibrium','Reaction quotient Q'] },
+      { id:'c11', type:'core', code:'Core 11', icon:'🧬', title:'Chemistry of Carbon Compounds', summary:'Isomerism, chirality and organic interconversions.', apparatus:'Reflux & distillation', reagents:'LiAlH₄, NaBH₄, PCl₃, K₂Cr₂O₇/H⁺', colors:'Cu(OH)₂ / Fehling’s', traps:'Omitting "four different groups" in chiral carbon definition.', modelAnswer:'Immediate distillation is required when oxidising a primary alcohol to an aldehyde to prevent further oxidation into a carboxylic acid.', keywords:['Chiral carbon','Cis-trans','Reflux','Esterification'] },
+      { id:'c12', type:'core', code:'Core 12', icon:'📊', title:'Patterns in the Chemical World', summary:'Period 3 oxides, transition metals and melting point trends.', apparatus:'pH meter', reagents:'HCl(aq), NaOH(aq)', colors:'V²⁺ violet, V³⁺ green, VO²⁺ blue, VO₂⁺ yellow', traps:'Assuming Al₂O₃ is purely basic (it is amphoteric).', modelAnswer:'Al₂O₃ is amphoteric: it reacts with both strong acids to form Al³⁺ salts and strong alkalis to form aluminate ions [Al(OH)₄]⁻.', keywords:['Amphoteric','Transition metal','Variable oxidation state','Catalyst'] },
+      { id:'e13', type:'elective', code:'Elective 13', icon:'🏭', title:'Industrial Chemistry', summary:'Haber process, chloroalkali cell, Arrhenius plot & green chemistry.', apparatus:'Ion-exchange membrane cell', reagents:'Fe catalyst, brine', colors:'Cl₂ greenish-yellow gas', traps:'Writing "zero pollution" instead of high atom economy.', modelAnswer:'Atom economy = (Formula mass of desired product / Total formula mass of all reactants) × 100%.', keywords:['Arrhenius','Membrane cell','Atom economy','Haber process'] },
+      { id:'e14', type:'elective', code:'Elective 14', icon:'🧱', title:'Materials Chemistry', summary:'Unit cells (SC/BCC/FCC), polymers, liquid crystals & nanomaterials.', apparatus:'X-ray diffraction', reagents:'Hexanedioic acid, hexane-1,6-diamine', colors:'N/A', traps:'Confusing covalent cross-links in thermosets with weak Van der Waals in thermoplastics.', modelAnswer:'An FCC unit cell contains 4 atoms, has a coordination number of 12, and achieves a packing efficiency of 74.0%.', keywords:['FCC','Coordination number','Cross-links','Liquid crystal'] },
+      { id:'e15', type:'elective', code:'Elective 15', icon:'🔬', title:'Analytical Chemistry', summary:'IR/MS spectra, Beer-Lambert law, chromatography & iodometry.', apparatus:'IR spectrometer, colorimeter, TLC', reagents:'AgNO₃, 2,4-DNP, Tollens’', colors:'Tollens’ silver mirror', traps:'Confusing broad O–H peak with sharp strong C=O peak in IR.', modelAnswer:'A strong sharp absorption near 1700 cm⁻¹ indicates a C=O carbonyl group; a broad band at 3200–3550 cm⁻¹ indicates hydrogen-bonded O–H.', keywords:['IR spectrum','Mass spec','Rf value','Beer-Lambert'] }
+    ];
+
+    const DEFAULT_NOTES = [
+      { id:'n1', topicId:'c4', type:'trap', title:'Back Titration Rinsing Error', body:'Failing to rinse the burette with standard solution dilutes it, giving a larger titre volume and making the calculated excess acid too high.' },
+      { id:'n2', topicId:'c11', type:'mechanism', title:'Electrophilic Addition & Markovnikov’s Rule', body:'When HX adds to an unsymmetrical alkene, H adds to the C=C carbon with more H atoms to form the more stable carbocation intermediate.' },
+      { id:'n3', topicId:'c7', type:'keyword', title:'Salt Bridge Must-Write Phrase', body:'Provides mobile ions to maintain electrical neutrality in both half-cells and completes the circuit. Never write "conducts electrons".' },
+      { id:'n4', topicId:'e15', type:'apparatus', title:'Key IR Absorption Peaks', body:'O–H (alcohol): 3200–3600 cm⁻¹ broad; C=O: 1680–1750 cm⁻¹ strong sharp; C–O: 1050–1300 cm⁻¹.' },
+      { id:'n5', topicId:'c2', type:'keyword', title:'Electrical Conductivity Rule', body:'Metals: delocalised electrons. Molten/aq ionic compounds: mobile ions. Graphite: delocalised electrons between layers.' },
+      { id:'n6', topicId:'c3', type:'equation', title:'Rusting & Protection', body:'Both O₂ and H₂O are required. Rust is Fe₂O₃·xH₂O. Sacrificial protection (Zn) or cathodic protection prevents Fe → Fe²⁺ + 2e⁻.' },
+      { id:'n7', topicId:'c4', type:'trap', title:'Indicator Selection Rule', body:'Strong acid + weak alkali → methyl orange (pH 3.1–4.4). Weak acid + strong alkali → phenolphthalein (pH 8.3–10.0).' },
+      { id:'n8', topicId:'c6', type:'keyword', title:'Comparing Boiling Points Framework', body:'1. Structure type (simple molecular); 2. Intermolecular force (H-bond / dipole-dipole / Van der Waals); 3. Compare strength; 4. More energy needed to overcome.' },
+      { id:'n9', topicId:'c7', type:'trap', title:'Preferential Discharge in Electrolysis', body:'Cathode: less reactive cation (Cu²⁺ > H⁺ > Na⁺). Anode (inert): concentrated halide > OH⁻.' },
+      { id:'n10', topicId:'c8', type:'equation', title:'Hess’s Law Formulas', body:'ΔH = ΣΔHf°(products) − ΣΔHf°(reactants) = ΣΔHc°(reactants) − ΣΔHc°(products). Elements in standard state have ΔHf° = 0.' },
+      { id:'n11', topicId:'c9', type:'keyword', title:'Maxwell-Boltzmann Curve', body:'Higher T shifts peak right and lower (same area), greatly increasing fraction of molecules with E ≥ Ea. Catalyst shifts Ea line left.' },
+      { id:'n12', topicId:'c10', type:'trap', title:'Kc vs Reaction Quotient Q', body:'Only temperature changes Kc. Q < Kc shifts right; Q = Kc at equilibrium; Q > Kc shifts left.' },
+      { id:'n13', topicId:'c11', type:'apparatus', title:'Reflux vs Immediate Distillation', body:'Reflux prevents volatile loss (carboxylic acids, esters). Immediate distillation isolates aldehydes before over-oxidation.' },
+      { id:'n14', topicId:'c12', type:'equation', title:'Period 3 Oxides Acid-Base Trend', body:'Na₂O, MgO: basic; Al₂O₃: amphoteric; SiO₂, P₄O₁₀, SO₂, SO₃, Cl₂O₇: acidic.' },
+      { id:'n15', topicId:'e13', type:'keyword', title:'Haber Process Compromises', body:'400–450°C balances yield vs rate; 200 atm balances yield vs equipment cost; Fe catalyst speeds up reaching equilibrium.' },
+      { id:'n16', topicId:'e14', type:'keyword', title:'Thermoplastics vs Thermosets', body:'Thermoplastics: weak intermolecular forces (soften on heating). Thermosets: covalent cross-links (do not melt, char instead).' },
+      { id:'n17', topicId:'e15', type:'trap', title:'Iodometric Titration Starch Timing', body:'Add starch ONLY when the solution turns pale yellow, then titrate from dark blue to colourless.' },
+      { id:'n18', topicId:'e15', type:'equation', title:'Beer-Lambert Law', body:'A = εcl (absorbance proportional to concentration). Use a calibration curve and complementary colour filter.' },
+      { id:'n19', topicId:'c1', type:'apparatus', title:'Simple vs Fractional Distillation', body:'Fractional distillation uses a fractionating column packed with glass beads to separate liquids with close boiling points.' },
+      { id:'n20', topicId:'c2', type:'keyword', title:'Dative Covalent Bond', body:'Shared pair of electrons comes from the same atom (drawn as →). Examples: NH₄⁺, H₃O⁺, NH₃BF₃.' },
+      { id:'n21', topicId:'c3', type:'equation', title:'Metal Extraction Methods', body:'K–Al: electrolysis of molten ore. Zn–Pb: reduction with carbon/CO. Cu, Ag: heating ore / physical extraction.' },
+      { id:'n22', topicId:'c4', type:'keyword', title:'Salt Preparation Decision Tree', body:'Insoluble: precipitation. Na/K/NH₄⁺ soluble: titration. Other soluble: excess metal/oxide/carbonate + dilute acid.' },
+      { id:'n23', topicId:'c5', type:'keyword', title:'Petroleum Fraction Trends', body:'Longer carbon chain → higher boiling point, higher viscosity, darker colour, less flammable, sootier flame.' },
+      { id:'n24', topicId:'c6', type:'trap', title:'Non-Octet Molecules', body:'Electron-deficient: BF₃ (6e⁻, trigonal planar). Expanded octet: PCl₅ (10e⁻), SF₆ (12e⁻) — Period 3+ only.' },
+      { id:'n25', topicId:'c7', type:'equation', title:'Alkaline H₂–O₂ Fuel Cell', body:'Anode: 2H₂ + 4OH⁻ → 4H₂O + 4e⁻. Cathode: O₂ + 2H₂O + 4e⁻ → 4OH⁻. Overall: 2H₂ + O₂ → 2H₂O.' },
+      { id:'n26', topicId:'c8', type:'keyword', title:'Definitions of ΔHf° and ΔHc°', body:'ΔHf°: forming 1 mol of compound from elements in standard states at 298 K, 1 atm. ΔHc°: complete combustion of 1 mol in excess O₂.' },
+      { id:'n27', topicId:'c9', type:'apparatus', title:'4 Ways to Follow Reaction Rate', body:'Gas syringe, mass loss on balance (cotton wool plug), pressure sensor, colorimeter.' },
+      { id:'n28', topicId:'c11', type:'keyword', title:'Isomerism Summary', body:'Structural (chain/position/functional group), cis-trans (restricted C=C rotation + 2 diff groups per C), enantiomers (chiral carbon).' },
+      { id:'n29', topicId:'c12', type:'keyword', title:'Common Transition Metal Catalysts', body:'Fe (Haber), V₂O₅ (Contact), Pt/Ni (hydrogenation), MnO₂ (H₂O₂ decomposition).' },
+      { id:'n30', topicId:'e13', type:'equation', title:'Chloroalkali Membrane Cell', body:'Anode: 2Cl⁻ → Cl₂ + 2e⁻. Cathode: 2H₂O + 2e⁻ → H₂ + 2OH⁻. Membrane allows only Na⁺ through.' }
+    ];
+
+    const ELEMENTS = [
+      { z:1, sym:'H', mass:'1.0', p:1, g:1, cat:'nonmetal', cfg:'1', en:2.20, r:37, ie:1312 },
+      { z:2, sym:'He', mass:'4.0', p:1, g:18, cat:'noble', cfg:'2', en:null, r:31, ie:2372 },
+      { z:3, sym:'Li', mass:'6.9', p:2, g:1, cat:'alkali', cfg:'2,1', en:0.98, r:152, ie:520 },
+      { z:4, sym:'Be', mass:'9.0', p:2, g:2, cat:'alkaline', cfg:'2,2', en:1.57, r:112, ie:900 },
+      { z:5, sym:'B', mass:'10.8', p:2, g:13, cat:'metalloid', cfg:'2,3', en:2.04, r:85, ie:801 },
+      { z:6, sym:'C', mass:'12.0', p:2, g:14, cat:'nonmetal', cfg:'2,4', en:2.55, r:77, ie:1086 },
+      { z:7, sym:'N', mass:'14.0', p:2, g:15, cat:'nonmetal', cfg:'2,5', en:3.04, r:70, ie:1402 },
+      { z:8, sym:'O', mass:'16.0', p:2, g:16, cat:'nonmetal', cfg:'2,6', en:3.44, r:66, ie:1314 },
+      { z:9, sym:'F', mass:'19.0', p:2, g:17, cat:'halogen', cfg:'2,7', en:3.98, r:64, ie:1681 },
+      { z:10, sym:'Ne', mass:'20.2', p:2, g:18, cat:'noble', cfg:'2,8', en:null, r:69, ie:2081 },
+      { z:11, sym:'Na', mass:'23.0', p:3, g:1, cat:'alkali', cfg:'2,8,1', en:0.93, r:186, ie:496 },
+      { z:12, sym:'Mg', mass:'24.3', p:3, g:2, cat:'alkaline', cfg:'2,8,2', en:1.31, r:160, ie:738 },
+      { z:13, sym:'Al', mass:'27.0', p:3, g:13, cat:'metal', cfg:'2,8,3', en:1.61, r:143, ie:578 },
+      { z:14, sym:'Si', mass:'28.1', p:3, g:14, cat:'metalloid', cfg:'2,8,4', en:1.90, r:118, ie:787 },
+      { z:15, sym:'P', mass:'31.0', p:3, g:15, cat:'nonmetal', cfg:'2,8,5', en:2.19, r:110, ie:1012 },
+      { z:16, sym:'S', mass:'32.1', p:3, g:16, cat:'nonmetal', cfg:'2,8,6', en:2.58, r:103, ie:1000 },
+      { z:17, sym:'Cl', mass:'35.5', p:3, g:17, cat:'halogen', cfg:'2,8,7', en:3.16, r:99, ie:1251 },
+      { z:18, sym:'Ar', mass:'39.9', p:3, g:18, cat:'noble', cfg:'2,8,8', en:null, r:97, ie:1521 },
+      { z:19, sym:'K', mass:'39.1', p:4, g:1, cat:'alkali', cfg:'2,8,8,1', en:0.82, r:227, ie:419 },
+      { z:20, sym:'Ca', mass:'40.1', p:4, g:2, cat:'alkaline', cfg:'2,8,8,2', en:1.00, r:197, ie:590 },
+      { z:21, sym:'Sc', mass:'45.0', p:4, g:3, cat:'transition', cfg:'2,8,9,2', en:1.36, r:162, ie:633 },
+      { z:22, sym:'Ti', mass:'47.9', p:4, g:4, cat:'transition', cfg:'2,8,10,2', en:1.54, r:147, ie:659 },
+      { z:23, sym:'V', mass:'50.9', p:4, g:5, cat:'transition', cfg:'2,8,11,2', en:1.63, r:134, ie:651 },
+      { z:24, sym:'Cr', mass:'52.0', p:4, g:6, cat:'transition', cfg:'2,8,13,1', en:1.66, r:128, ie:653 },
+      { z:25, sym:'Mn', mass:'54.9', p:4, g:7, cat:'transition', cfg:'2,8,13,2', en:1.55, r:127, ie:717 },
+      { z:26, sym:'Fe', mass:'55.8', p:4, g:8, cat:'transition', cfg:'2,8,14,2', en:1.83, r:126, ie:762 },
+      { z:27, sym:'Co', mass:'58.9', p:4, g:9, cat:'transition', cfg:'2,8,15,2', en:1.88, r:125, ie:760 },
+      { z:28, sym:'Ni', mass:'58.7', p:4, g:10, cat:'transition', cfg:'2,8,16,2', en:1.91, r:124, ie:737 },
+      { z:29, sym:'Cu', mass:'63.5', p:4, g:11, cat:'transition', cfg:'2,8,18,1', en:1.90, r:128, ie:745 },
+      { z:30, sym:'Zn', mass:'65.4', p:4, g:12, cat:'transition', cfg:'2,8,18,2', en:1.65, r:134, ie:906 },
+      { z:31, sym:'Ga', mass:'69.7', p:4, g:13, cat:'metal', cfg:'2,8,18,3', en:1.81, r:135, ie:579 },
+      { z:32, sym:'Ge', mass:'72.6', p:4, g:14, cat:'metalloid', cfg:'2,8,18,4', en:2.01, r:122, ie:762 },
+      { z:33, sym:'As', mass:'74.9', p:4, g:15, cat:'metalloid', cfg:'2,8,18,5', en:2.18, r:119, ie:947 },
+      { z:34, sym:'Se', mass:'79.0', p:4, g:16, cat:'nonmetal', cfg:'2,8,18,6', en:2.55, r:116, ie:941 },
+      { z:35, sym:'Br', mass:'79.9', p:4, g:17, cat:'halogen', cfg:'2,8,18,7', en:2.96, r:114, ie:1140 },
+      { z:36, sym:'Kr', mass:'83.8', p:4, g:18, cat:'noble', cfg:'2,8,18,8', en:3.00, r:110, ie:1351 }
+    ];
+
+    const CAT_STYLE = {
+      alkali:'bg-rose-500/15 border-rose-500/30', alkaline:'bg-orange-500/15 border-orange-500/30',
+      transition:'bg-amber-500/15 border-amber-500/30', metal:'bg-yellow-500/15 border-yellow-500/30',
+      metalloid:'bg-emerald-500/15 border-emerald-500/30', nonmetal:'bg-cyan-500/15 border-cyan-500/30',
+      halogen:'bg-indigo-500/15 border-indigo-500/30', noble:'bg-purple-500/15 border-purple-500/30'
+    };
+
+    const HALF_CELLS = [
+      { id:'mg', eq:'Mg²⁺ + 2e⁻ ⇌ Mg', e0:-2.37, ox:'Mg', red:'Mg²⁺' },
+      { id:'zn', eq:'Zn²⁺ + 2e⁻ ⇌ Zn', e0:-0.76, ox:'Zn', red:'Zn²⁺' },
+      { id:'fe', eq:'Fe²⁺ + 2e⁻ ⇌ Fe', e0:-0.44, ox:'Fe', red:'Fe²⁺' },
+      { id:'h',  eq:'2H⁺ + 2e⁻ ⇌ H₂', e0:0.00, ox:'H₂', red:'2H⁺' },
+      { id:'cu', eq:'Cu²⁺ + 2e⁻ ⇌ Cu', e0:0.34, ox:'Cu', red:'Cu²⁺' },
+      { id:'ag', eq:'Ag⁺ + e⁻ ⇌ Ag', e0:0.80, ox:'Ag', red:'Ag⁺' },
+      { id:'cl', eq:'Cl₂ + 2e⁻ ⇌ 2Cl⁻', e0:1.36, ox:'2Cl⁻', red:'Cl₂' }
+    ];
+
+    const DSE_CONSTANTS = [
+      { name:'Gas constant', sym:'R', val:'8.31 J K⁻¹ mol⁻¹' },
+      { name:'Faraday constant', sym:'F', val:'96 500 C mol⁻¹' },
+      { name:'Avogadro constant', sym:'N_A', val:'6.02 × 10²³ mol⁻¹' },
+      { name:'Molar volume (RTP)', sym:'V_m', val:'24.0 dm³ mol⁻¹' },
+      { name:'Molar volume (STP)', sym:'V_m', val:'22.4 dm³ mol⁻¹' },
+      { name:'Specific heat capacity of water', sym:'c', val:'4.2 J g⁻¹ K⁻¹' }
+    ];
+
+    const IR_GROUPS = [
+      { id:'oh_alc', name:'O–H (alcohol)', range:'3200–3600 cm⁻¹', shape:'Broad & strong', ms:'m/z 31 (CH₂OH⁺)', x:95, w:45, h:72 },
+      { id:'oh_acid', name:'O–H (acid)', range:'2500–3300 cm⁻¹', shape:'Very broad', ms:'m/z 45 (COOH⁺)', x:130, w:68, h:65 },
+      { id:'ch', name:'C–H (alkane)', range:'2850–3000 cm⁻¹', shape:'Medium-strong', ms:'m/z 15, 29, 43', x:165, w:26, h:50 },
+      { id:'co', name:'C=O (carbonyl)', range:'1680–1750 cm⁻¹', shape:'Strong & sharp', ms:'m/z 29 (CHO⁺)', x:240, w:20, h:82 },
+      { id:'cc', name:'C=C (alkene)', range:'1620–1680 cm⁻¹', shape:'Weak–medium', ms:'M⁺ - 28', x:265, w:16, h:42 },
+      { id:'c_o', name:'C–O (alcohol/ester)', range:'1050–1300 cm⁻¹', shape:'Strong', ms:'m/z 31, 45', x:325, w:28, h:64 }
+    ];
+
+    const QUAL_CASES = [
+      { flame:'Golden yellow', naoh:'No precipitate', agno3:'White precipitate', heat:'No visible change', cation:'Na⁺', anion:'Cl⁻', hint:'Golden yellow = Na⁺; white AgCl ppt = Cl⁻.' },
+      { flame:'Lilac', naoh:'No precipitate', agno3:'Cream precipitate', heat:'No visible change', cation:'K⁺', anion:'Br⁻', hint:'Lilac = K⁺; cream AgBr ppt = Br⁻.' },
+      { flame:'Brick red', naoh:'White ppt (insoluble in excess)', agno3:'Yellow precipitate', heat:'No change', cation:'Ca²⁺', anion:'I⁻', hint:'Brick red = Ca²⁺; yellow AgI ppt = I⁻.' },
+      { flame:'Bluish-green', naoh:'Blue precipitate', agno3:'No precipitate', heat:'Gas turns limewater milky', cation:'Cu²⁺', anion:'CO₃²⁻', hint:'Blue ppt = Cu²⁺; CO₂ gas = CO₃²⁻.' }
+    ];
+
+    const PAST_PAPERS = [
+      { year:2026, p1a:'36 MC', p1b:'Core 1–12 Structured', p2:'Ind / Mat / Ana', focus:'Green chemistry, electrochemistry, IR/MS deduction' },
+      { year:2025, p1a:'36 MC', p1b:'Core 1–12 Structured', p2:'Ind / Mat / Ana', focus:'Titration curves, Le Chatelier, organic synthesis' },
+      { year:2024, p1a:'36 MC', p1b:'Core 1–12 Structured', p2:'Ind / Mat / Ana', focus:'Back titration errors, membrane cell, Arrhenius slope' },
+      { year:2023, p1a:'36 MC', p1b:'Core 1–12 Structured', p2:'Ind / Mat / Ana', focus:'Hess cycle, H-bonding, iodometry starch timing' },
+      { year:2022, p1a:'36 MC', p1b:'Core 1–12 Structured', p2:'Ind / Mat / Ana', focus:'Fuel cells, VSEPR shapes, Beer-Lambert law' },
+      { year:2021, p1a:'36 MC', p1b:'Core 1–12 Structured', p2:'Ind / Mat / Ana', focus:'Limiting reactant, reflux vs distillation, FCC' },
+      { year:2020, p1a:'36 MC', p1b:'Core 1–12 Structured', p2:'Ind / Mat / Ana', focus:'Kc, Period 3 amphoteric Al₂O₃, TLC Rf' },
+      { year:2019, p1a:'36 MC', p1b:'Core 1–12 Structured', p2:'Ind / Mat / Ana', focus:'Electroplating, cracking, free radical substitution' },
+      { year:2018, p1a:'36 MC', p1b:'Core 1–12 Structured', p2:'Ind / Mat / Ana', focus:'Weak acid ionisation, calorimetry heat loss, Kevlar' },
+      { year:2017, p1a:'36 MC', p1b:'Core 1–12 Structured', p2:'Ind / Mat / Ana', focus:'Redox titration, chirality, Haber compromises' },
+      { year:2016, p1a:'36 MC', p1b:'Core 1–12 Structured', p2:'Ind / Mat / Ana', focus:'Salt bridge neutrality, acid rain, saponification' },
+      { year:2015, p1a:'36 MC', p1b:'Core 1–12 Structured', p2:'Ind / Mat / Ana', focus:'Rust indicator, Maxwell-Boltzmann, MS fragments' },
+      { year:2014, p1a:'36 MC', p1b:'Core 1–12 Structured', p2:'Ind / Mat / Ana', focus:'Metal extraction, drying agents, Contact process' },
+      { year:2013, p1a:'36 MC', p1b:'Core 1–12 Structured', p2:'Ind / Mat / Ana', focus:'Molarity, giant covalent vs simple molecular' },
+      { year:2012, p1a:'36 MC', p1b:'Core 1–12 Structured', p2:'Ind / Mat / Ana', focus:'First HKDSE format, qualitative precipitate colours' }
+    ];
+
+    const MC_POOL = [
+      { id:'mc1', topic:'Core 2', q:'Which substance conducts electricity in both solid and molten states?', opts:['NaCl','SiO₂','Cu','S₈'], ans:2, explain:'Metals contain delocalised electrons in both solid and molten states.' },
+      { id:'mc2', topic:'Core 4', q:'Which neutralisation has ΔH closest to -57 kJ mol⁻¹?', opts:['CH₃COOH + NaOH','HCl + NaOH','HCl + NH₃','HF + NaOH'], ans:1, explain:'Strong acid + strong alkali are completely ionised.' },
+      { id:'mc3', topic:'Core 7', q:'What is the main function of a salt bridge in a Daniell cell?', opts:['Conduct electrons','Maintain electrical neutrality','Supply Cu²⁺','Eliminate internal resistance'], ans:1, explain:'Ions migrate through the salt bridge to balance charge.' },
+      { id:'mc4', topic:'Core 10', q:'For which equilibrium does increasing pressure have NO effect on position?', opts:['N₂ + 3H₂ ⇌ 2NH₃','2SO₂ + O₂ ⇌ 2SO₃','H₂(g) + I₂(g) ⇌ 2HI(g)','N₂O₄ ⇌ 2NO₂'], ans:2, explain:'Both sides have 2 moles of gas.' }
+    ];
+
+    const SYNTH_NODES = [
+      { id:'alkane', label:'Alkane', sub:'R-H', x:80, y:70 },
+      { id:'halo', label:'Haloalkane', sub:'R-X', x:250, y:70 },
+      { id:'alkene', label:'Alkene', sub:'C=C', x:250, y:210 },
+      { id:'alcohol', label:'Alcohol', sub:'R-OH', x:450, y:70 },
+      { id:'aldehyde', label:'Aldehyde', sub:'-CHO', x:650, y:70 },
+      { id:'acid', label:'Carboxylic', sub:'-COOH', x:830, y:70 },
+      { id:'ester', label:'Ester', sub:'-COO-', x:830, y:210 }
+    ];
+    const SYNTH_EDGES = [
+      { from:'alkane', to:'halo', reagent:'X₂', cond:'UV light', mech:'Free radical substitution' },
+      { from:'halo', to:'alcohol', reagent:'NaOH(aq)', cond:'Heat under reflux', mech:'Nucleophilic substitution' },
+      { from:'alkene', to:'halo', reagent:'HX', cond:'Room temp', mech:'Electrophilic addition' },
+      { from:'alkene', to:'alcohol', reagent:'H₂O(g)', cond:'H₃PO₄, heat/pressure', mech:'Hydration' },
+      { from:'alcohol', to:'aldehyde', reagent:'K₂Cr₂O₇/H⁺', cond:'Immediate distillation', mech:'Oxidation' },
+      { from:'aldehyde', to:'acid', reagent:'Excess K₂Cr₂O₇/H⁺', cond:'Heat under reflux', mech:'Oxidation' },
+      { from:'acid', to:'ester', reagent:'R′OH', cond:'Conc. H₂SO₄, reflux', mech:'Esterification' }
+    ];
+
+    const STORAGE_KEY = 'hkdse_chem_pro_en_v1';
+    let graderUploadedFile = null;
+    let mockTimerId = null;
+
+    let state = {
+      view:'overview', theme:'light', completed:[], errors:[],
+      customNotes: DEFAULT_NOTES.map(n => ({...n})),
+      ppProgress:{}, examDate:'2027-04-15', snapshots:[],
+      aiChat:[{ role:'assistant', text:'Hi! I am your HKDSE Chemistry AI Tutor. Ask me anything about concepts, calculations, mechanisms, or 5** Marking Scheme phrasing!' }],
+      electiveTab:'ir', irSelected:'co', cellA:'zn', cellB:'cu',
+      mechTab:'electrophilic', qualIdx:0, synthFilter:'all',
+      selectedZ:6, logTopic:'all', logSearch:'',
+      mockActive:false, mockSubmitted:false, mockAnswers:{}, mockTimeLeft:300
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) state = { ...state, ...JSON.parse(raw) };
+      } catch (_) {}
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+      document.getElementById('themeIcon').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+      updateBadges();
+    }
+    function updateBadges() {
+      document.getElementById('headerProgressText').textContent = Math.round((state.completed.length / SYLLABUS.length) * 100) + '%';
+      document.getElementById('customNotesBadge').textContent = state.customNotes.length;
+      document.getElementById('errorCountBadge').textContent = state.errors.length;
+    }
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.remove('hidden');
+      clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result || '').split(',')[1] || '');
+        r.onerror = reject;
+        r.readAsDataURL(file);
+      });
+    }
+    async function callGeminiAPI(systemPrompt, userPrompt, fileParts = []) {
+      const apiKey = "";
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const res = await fetch(url, {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({
+          contents:[{ role:'user', parts:[{ text:userPrompt }, ...fileParts] }],
+          systemInstruction:{ parts:[{ text:systemPrompt }] }
+        })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || 'No response received.';
+    }
+
+    function switchView(v) { state.view = v; saveState(); renderMain(); window.scrollTo({ top:0, behavior:'smooth' }); }
+    function closeSidebar() { document.getElementById('sidebar').classList.add('-translate-x-full'); document.getElementById('sidebarOverlay').classList.add('hidden'); }
+    function openNotesDrawer() {
+      document.getElementById('qNoteTopic').innerHTML = SYLLABUS.map(s => `<option value="${s.id}">${s.code} · ${s.title}</option>`).join('');
+      document.getElementById('notesDrawerOverlay').classList.remove('hidden');
+      document.getElementById('notesDrawer').classList.remove('translate-x-full');
+    }
+    function closeNotesDrawer() {
+      document.getElementById('notesDrawerOverlay').classList.add('hidden');
+      document.getElementById('notesDrawer').classList.add('translate-x-full');
+    }
+
+    function renderMain() {
+      const main = document.getElementById('mainContent');
+      if (state.view === 'overview') main.innerHTML = renderOverview();
+      else if (state.view === 'aitutor') { main.innerHTML = renderAITutor(); bindAITutor(); }
+      else if (state.view === 'aigrader') { main.innerHTML = renderAIGrader(); bindAIGrader(); }
+      else if (state.view === 'pastpapers') { main.innerHTML = renderPastPapers(); bindPastPapers(); }
+      else if (state.view === 'mockexam') { main.innerHTML = renderMockExam(); bindMockExam(); }
+      else if (state.view === 'electivelab') { main.innerHTML = renderElectiveLab(); bindElectiveLab(); }
+      else if (state.view === 'qualgame') { main.innerHTML = renderQualGame(); bindQualGame(); }
+      else if (state.view === 'synthmap') { main.innerHTML = renderSynthMap(); bindSynthMap(); }
+      else if (state.view === 'curlyarrows') { main.innerHTML = renderCurlyArrows(); bindCurlyArrows(); }
+      else if (state.view === 'calclab') { main.innerHTML = renderCalcLab(); bindCalcLab(); }
+      else if (state.view === 'databook') { main.innerHTML = renderDataBook(); bindDataBook(); }
+      else if (state.view === 'noteslog') { main.innerHTML = renderNotesLog(); bindNotesLog(); }
+      else if (state.view === 'periodic') { main.innerHTML = renderPeriodic(); bindPeriodic(); }
+      else if (state.view === 'planner') { main.innerHTML = renderPlanner(); bindPlanner(); }
+      else if (state.view === 'errors') main.innerHTML = renderErrors();
+      else if (state.view.startsWith('topic:')) {
+        const t = SYLLABUS.find(x => x.id === state.view.split(':')[1]) || SYLLABUS[0];
+        main.innerHTML = renderTopic(t); bindTopic(t);
+      }
+      updateBadges();
+    }
+
+    function renderOverview() {
+      const done = state.completed.length;
+      const pct = Math.round((done / SYLLABUS.length) * 100);
+      const daysLeft = Math.max(0, Math.ceil((new Date(state.examDate + 'T00:00:00').getTime() - Date.now()) / 86400000));
+      return `
+        <section class="rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-cyan-950 text-white p-6 sm:p-8 border border-slate-700/60 shadow-lg">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+            <div class="space-y-3 max-w-2xl">
+              <span class="inline-block px-3 py-1 rounded-full text-xs font-mono bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">100% English Edition · 15 Topics · 30 Key Notes · AI Grader</span>
+              <h1 class="text-2xl sm:text-4xl font-bold">HKDSE Chemistry Hub Pro</h1>
+              <p class="text-slate-300 text-sm sm:text-base">Your all-in-one English study studio: AI Paper Grader (PDF/photo upload), AI Tutor, 2012–2026 Past Paper Tracker, Synthesis Map, Elective Lab, and Timed Mock Exams.</p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button onclick="switchView('aigrader')" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm">AI Paper Grader</button>
+                <button onclick="switchView('aitutor')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-sm">AI Tutor</button>
+                <button onclick="switchView('pastpapers')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-sm">Past Papers</button>
+                <button onclick="switchView('noteslog')" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-sm">30 Key Notes</button>
+              </div>
+            </div>
+            <div class="bg-white/10 rounded-2xl p-5 min-w-[240px] border border-white/10">
+              <div class="text-xs text-slate-300">Syllabus Progress</div>
+              <div class="text-3xl font-mono font-bold text-cyan-300 mt-1">${done} / ${SYLLABUS.length} <span class="text-base text-white">(${pct}%)</span></div>
+              <div class="w-full h-2.5 bg-slate-700 rounded-full mt-3 overflow-hidden"><div class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400" style="width:${pct}%"></div></div>
+              <div class="text-xs text-slate-300 mt-3 flex justify-between"><span>Countdown: <b class="font-mono text-amber-300">${daysLeft} days</b></span><span>Notes: <b class="font-mono text-cyan-300">${state.customNotes.length}</b></span></div>
+            </div>
+          </div>
+        </section>
+        <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          ${SYLLABUS.map(t => {
+            const d = state.completed.includes(t.id);
+            return `<article onclick="switchView('topic:${t.id}')" class="cursor-pointer rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-cyan-500 p-5 transition">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-mono px-2 py-0.5 rounded-full ${t.type==='elective'?'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300':'bg-cyan-500/15 text-cyan-700 dark:text-cyan-300'}">${t.code}</span>
+                <span class="text-xs ${d?'text-emerald-500 font-semibold':'text-slate-400'}">${d?'✓ Done':'Not done'}</span>
+              </div>
+              <h3 class="font-bold text-lg">${t.icon} ${t.title}</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${t.summary}</p>
+            </article>`;
+          }).join('')}
+        </section>`;
+    }
+
+    function renderAITutor() {
+      return `
+        <div class="space-y-4 flex flex-col h-[calc(100vh-10rem)] max-h-[760px]">
+          <div><h1 class="text-2xl sm:text-3xl font-bold">🤖 AI Chemistry Tutor</h1><p class="text-sm text-slate-500">Ask any HKDSE Chemistry concept, calculation, mechanism, or 5** wording.</p></div>
+          <div id="aiChatBox" class="flex-1 overflow-y-auto bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
+            ${state.aiChat.map(m => `<div class="flex ${m.role==='user'?'justify-end':'justify-start'}"><div class="max-w-[85%] rounded-2xl px-4 py-2.5 text-sm whitespace-pre-wrap leading-relaxed ${m.role==='user'?'bg-cyan-600 text-white':'bg-slate-100 dark:bg-slate-800'}">${escapeHtml(m.text)}</div></div>`).join('')}
+          </div>
+          <form id="aiChatForm" class="flex gap-2">
+            <input id="aiChatInput" type="text" placeholder="Ask a chemistry question..." class="flex-1 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm"/>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-semibold">Send</button>
+          </form>
+        </div>`;
+    }
+    function bindAITutor() {
+      const box = document.getElementById('aiChatBox'); if (box) box.scrollTop = box.scrollHeight;
+      document.getElementById('aiChatForm').onsubmit = async e => {
+        e.preventDefault();
+        const inp = document.getElementById('aiChatInput'), q = inp.value.trim(); if (!q) return;
+        inp.value = ''; state.aiChat.push({ role:'user', text:q }, { role:'assistant', text:'Thinking...' }); renderMain();
+        try {
+          const ans = await callGeminiAPI('You are an expert HKDSE Chemistry 5** tutor. Give concise, accurate answers aligned with the HKDSE Marking Scheme.', q);
+          state.aiChat[state.aiChat.length - 1] = { role:'assistant', text:ans };
+        } catch (_) { state.aiChat[state.aiChat.length - 1] = { role:'assistant', text:'Failed to get reply. Please try again.' }; }
+        renderMain();
+      };
+    }
+
+    function renderAIGrader() {
+      return `
+        <div class="space-y-6">
+          <div><h1 class="text-2xl sm:text-3xl font-bold">🧑‍🏫 AI Paper Grader (HKDSE Standard)</h1><p class="text-sm text-slate-500">Upload a PDF or photo of any paper/handwritten answer, or paste text below. Graded strictly by HKDSE Marking Scheme.</p></div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+              <div class="grid grid-cols-2 gap-3 text-sm">
+                <label>Paper Type <select id="grPaper" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><option>Paper 1B (Core)</option><option>Paper 2 (Elective)</option><option>Mock / School Exam</option></select></label>
+                <label>Max Marks <input id="grMax" type="number" min="1" max="100" value="4" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"/></label>
+              </div>
+              <div class="p-3.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 space-y-2.5">
+                <div class="text-xs font-semibold text-cyan-800 dark:text-cyan-200">📎 Upload PDF or Take Photo (Optional)</div>
+                <div class="flex flex-wrap gap-2">
+                  <label class="cursor-pointer px-3 py-2 rounded-xl bg-cyan-600 text-white text-xs font-semibold">📄 Choose PDF / Image <input id="grFileInput" type="file" accept="application/pdf,image/*" class="hidden"/></label>
+                  <label class="cursor-pointer px-3 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">📷 Take Photo <input id="grCamInput" type="file" accept="image/*" capture="environment" class="hidden"/></label>
+                  <button id="grClearFileBtn" type="button" class="hidden px-3 py-2 rounded-xl bg-rose-500/15 text-rose-600 text-xs font-semibold">Remove</button>
+                </div>
+                <div id="grFilePreview" class="hidden text-xs"></div>
+              </div>
+              <label class="block text-sm">Question (optional if uploaded) <textarea id="grQuestion" rows="3" placeholder="Paste question..." class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea></label>
+              <label class="block text-sm">Student Answer (optional if uploaded) <textarea id="grAnswer" rows="3" placeholder="Paste student answer..." class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></textarea></label>
+              <button id="grRunBtn" class="w-full py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-sm">Grade with DSE Rubric</button>
+            </div>
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 flex flex-col">
+              <h2 class="font-bold text-base mb-2">Marking Report & 5** Model Answer</h2>
+              <div id="grOutput" class="flex-1 p-4 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm whitespace-pre-wrap leading-relaxed min-h-[260px]">Upload a PDF/photo or submit text to see detailed HKDSE-style marking.</div>
+            </div>
+          </div>
+        </div>`;
+    }
+    function bindAIGrader() {
+      const fi = document.getElementById('grFileInput'), ci = document.getElementById('grCamInput');
+      const cb = document.getElementById('grClearFileBtn'), pv = document.getElementById('grFilePreview');
+      const updateUI = () => {
+        if (!graderUploadedFile) { pv.classList.add('hidden'); pv.innerHTML = ''; cb.classList.add('hidden'); return; }
+        cb.classList.remove('hidden'); pv.classList.remove('hidden');
+        pv.innerHTML = `<div class="font-mono">📎 ${escapeHtml(graderUploadedFile.name)} (${(graderUploadedFile.size/1024).toFixed(1)} KB)</div>`;
+      };
+      const onPick = e => { if (e.target.files?.[0]) { graderUploadedFile = e.target.files[0]; updateUI(); } };
+      fi.onchange = onPick; ci.onchange = onPick;
+      cb.onclick = () => { graderUploadedFile = null; fi.value = ''; ci.value = ''; updateUI(); };
+      updateUI();
+      document.getElementById('grRunBtn').onclick = async () => {
+        const q = document.getElementById('grQuestion').value.trim(), a = document.getElementById('grAnswer').value.trim();
+        const out = document.getElementById('grOutput');
+        if (!graderUploadedFile && (!q || !a)) return toast('Please upload a file or enter both question and answer.');
+        out.textContent = 'Reading file and grading strictly according to HKDSE Marking Scheme...';
+        const sys = 'You are an official HKDSE Chemistry examiner. Inspect any attached PDF or photo carefully (including handwritten answers). Give total score (X / max), point-by-point marks & deductions (state symbols, keywords), and a 5** model answer.';
+        const prompt = `Paper: ${document.getElementById('grPaper').value}\nMax Marks: ${document.getElementById('grMax').value}\n${q ? 'Question:\n'+q+'\n' : ''}${a ? 'Answer:\n'+a+'\n' : ''}`;
+        try {
+          const parts = graderUploadedFile ? [{ inlineData:{ mimeType:graderUploadedFile.type||'application/pdf', data:await fileToBase64(graderUploadedFile) } }] : [];
+          out.textContent = await callGeminiAPI(sys, prompt, parts);
+        } catch (_) { out.textContent = 'Grading failed. Please try again.'; }
+      };
+    }
+
+    function renderPastPapers() {
+      return `
+        <div class="space-y-6">
+          <div><h1 class="text-2xl sm:text-3xl font-bold">📚 HKDSE Past Papers (2012–2026)</h1><p class="text-sm text-slate-500">Track completion and self-recorded scores across 15 years.</p></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            ${PAST_PAPERS.map(pp => {
+              const p = state.ppProgress[pp.year] || { done:false, score:'' };
+              return `<div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2.5">
+                <div class="flex items-center justify-between"><span class="text-lg font-mono font-bold text-cyan-700 dark:text-cyan-300">HKDSE ${pp.year}</span><label class="flex items-center gap-1.5 text-xs"><input type="checkbox" data-ppy="${pp.year}" class="pp-done w-4 h-4" ${p.done?'checked':''}/>Done</label></div>
+                <div class="text-xs text-slate-600 dark:text-slate-300"><b>P1A:</b> ${pp.p1a} · <b>P1B:</b> ${pp.p1b}<br><b>P2:</b> ${pp.p2}</div>
+                <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 text-xs text-indigo-700 dark:text-indigo-300"><b>Focus:</b> ${pp.focus}</div>
+                <div class="flex gap-2"><input data-pps="${pp.year}" value="${escapeHtml(p.score)}" placeholder="Score e.g. 78/84" class="pp-score flex-1 px-2.5 py-1.5 rounded-lg text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"/><button onclick="switchView('aigrader')" class="px-3 py-1.5 rounded-lg bg-cyan-600 text-white text-xs font-semibold">AI Grade</button></div>
+              </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+    }
+    function bindPastPapers() {
+      document.querySelectorAll('.pp-done').forEach(c => c.onchange = () => { state.ppProgress[c.dataset.ppy] = { ...(state.ppProgress[c.dataset.ppy]||{}), done:c.checked }; saveState(); });
+      document.querySelectorAll('.pp-score').forEach(i => i.onchange = () => { state.ppProgress[i.dataset.pps] = { ...(state.ppProgress[i.dataset.pps]||{}), score:i.value.trim() }; saveState(); toast('Score saved'); });
+    }
+
+    function renderMockExam() {
+      const mm = String(Math.floor(state.mockTimeLeft/60)).padStart(2,'0'), ss = String(state.mockTimeLeft%60).padStart(2,'0');
+      let score = 0; if (state.mockSubmitted) MC_POOL.forEach(q => { if (state.mockAnswers[q.id] === q.ans) score++; });
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+            <div><h1 class="text-2xl font-bold">⏱️ Timed Mock Exam</h1><p class="text-xs text-slate-500">${MC_POOL.length} MC questions · 5 min timer</p></div>
+            <div class="flex items-center gap-3"><div class="font-mono text-2xl font-bold text-rose-600">${mm}:${ss}</div>${!state.mockActive?`<button id="mockStartBtn" class="px-4 py-2 rounded-xl bg-cyan-600 text-white text-sm font-semibold">Start</button>`:`<button id="mockSubmitBtn" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">Submit</button>`}</div>
+          </div>
+          ${state.mockSubmitted?`<div class="p-4 rounded-2xl bg-indigo-500/10 border border-indigo-500/30 flex justify-between items-center"><b class="text-lg">Score: ${score}/${MC_POOL.length}</b><button id="mockImpErr" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-semibold">Send Mistakes to Error Log</button></div>`:''}
+          <div class="space-y-3">
+            ${MC_POOL.map((q,i) => `<div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2"><div class="text-xs font-mono text-cyan-600">${q.topic}</div><div class="font-semibold">${i+1}. ${q.q}</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${q.opts.map((o,oi) => `<button data-mq="${q.id}" data-oi="${oi}" class="mock-opt text-left px-3 py-2 rounded-xl text-sm border ${state.mockAnswers[q.id]===oi?'bg-cyan-500/15 border-cyan-500 font-semibold':'border-slate-200 dark:border-slate-700'}">${String.fromCharCode(65+oi)}. ${o}</button>`).join('')}</div>${state.mockSubmitted?`<div class="text-xs p-2 rounded-lg bg-slate-50 dark:bg-slate-800">${q.explain}</div>`:''}</div>`).join('')}
+          </div>
+        </div>`;
+    }
+    function bindMockExam() {
+      const s = document.getElementById('mockStartBtn'); if (s) s.onclick = () => {
+        state.mockActive = true; state.mockSubmitted = false; state.mockAnswers = {}; state.mockTimeLeft = 300;
+        clearInterval(mockTimerId); mockTimerId = setInterval(() => { if (state.view!=='mockexam'||!state.mockActive) return; state.mockTimeLeft--; if (state.mockTimeLeft<=0) { clearInterval(mockTimerId); state.mockActive=false; state.mockSubmitted=true; } renderMain(); }, 1000); renderMain();
+      };
+      const sub = document.getElementById('mockSubmitBtn'); if (sub) sub.onclick = () => { clearInterval(mockTimerId); state.mockActive = false; state.mockSubmitted = true; renderMain(); };
+      document.querySelectorAll('.mock-opt').forEach(b => b.onclick = () => { if (!state.mockSubmitted) { state.mockAnswers[b.dataset.mq] = +b.dataset.oi; renderMain(); } });
+      const imp = document.getElementById('mockImpErr'); if (imp) imp.onclick = () => {
+        let added = 0; MC_POOL.forEach(q => { if (state.mockAnswers[q.id]!==q.ans && !state.errors.some(e=>e.id===q.id)) { state.errors.push(q); added++; } });
+        saveState(); toast(`Added ${added} mistake(s) to Error Log`);
+      };
+    }
+
+    function renderElectiveLab() {
+      const tab = state.electiveTab, ir = IR_GROUPS.find(g => g.id === state.irSelected) || IR_GROUPS[3];
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap justify-between items-center gap-3">
+            <h1 class="text-2xl sm:text-3xl font-bold">🧪 Elective Depth Lab</h1>
+            <div class="flex gap-2 text-xs">
+              <button data-et="ir" class="et-btn px-3 py-2 rounded-xl border ${tab==='ir'?'bg-cyan-600 text-white':'border-slate-300 dark:border-slate-700'}">IR/MS</button>
+              <button data-et="rf" class="et-btn px-3 py-2 rounded-xl border ${tab==='rf'?'bg-cyan-600 text-white':'border-slate-300 dark:border-slate-700'}">Rf Calc</button>
+              <button data-et="crystal" class="et-btn px-3 py-2 rounded-xl border ${tab==='crystal'?'bg-cyan-600 text-white':'border-slate-300 dark:border-slate-700'}">Unit Cells</button>
+              <button data-et="arrh" class="et-btn px-3 py-2 rounded-xl border ${tab==='arrh'?'bg-cyan-600 text-white':'border-slate-300 dark:border-slate-700'}">Arrhenius Ea</button>
+            </div>
+          </div>
+          ${tab==='ir'?`<div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4"><div class="flex flex-wrap gap-2">${IR_GROUPS.map(g=>`<button data-ir="${g.id}" class="ir-btn px-3 py-1.5 rounded-xl text-xs border ${state.irSelected===g.id?'bg-indigo-600 text-white':'border-slate-300 dark:border-slate-700'}">${g.name}</button>`).join('')}</div><div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm"><div class="p-3 rounded-xl bg-cyan-500/10"><b>Range:</b> ${ir.range}</div><div class="p-3 rounded-xl bg-indigo-500/10"><b>Shape:</b> ${ir.shape}</div><div class="p-3 rounded-xl bg-emerald-500/10"><b>MS:</b> ${ir.ms}</div></div></div>`
+          :tab==='rf'?`<div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3 text-sm"><div class="grid grid-cols-2 gap-3"><label>Solute (cm) <input id="rf_s" type="number" value="4.2" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border"/></label><label>Solvent front (cm) <input id="rf_f" type="number" value="7.5" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border"/></label></div><button id="rf_go" class="px-4 py-2 rounded-xl bg-cyan-600 text-white font-semibold">Calculate Rf</button><div id="rf_out" class="font-mono">Rf = 0.56</div></div>`
+          :tab==='crystal'?`<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm"><div class="p-4 rounded-xl bg-white dark:bg-slate-900 border"><b>SC</b>: 1 atom, CN 6, 52.4%</div><div class="p-4 rounded-xl bg-white dark:bg-slate-900 border"><b>BCC</b>: 2 atoms, CN 8, 68.0%</div><div class="p-4 rounded-xl bg-white dark:bg-slate-900 border"><b>FCC</b>: 4 atoms, CN 12, 74.0%</div></div>`
+          :`<div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border space-y-3 text-sm"><div class="grid grid-cols-2 sm:grid-cols-4 gap-2"><label>T1 (K)<input id="ar_t1" type="number" value="300" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border"/></label><label>k1<input id="ar_k1" type="number" step="any" value="0.01" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border"/></label><label>T2 (K)<input id="ar_t2" type="number" value="320" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border"/></label><label>k2<input id="ar_k2" type="number" step="any" value="0.045" class="w-full mt-1 px-2 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 border"/></label></div><button id="ar_go" class="px-4 py-2 rounded-xl bg-cyan-600 text-white font-semibold">Compute Ea</button><div id="ar_out" class="font-mono"></div></div>`}
+        </div>`;
+    }
+    function bindElectiveLab() {
+      document.querySelectorAll('.et-btn').forEach(b => b.onclick = () => { state.electiveTab = b.dataset.et; renderMain(); });
+      document.querySelectorAll('.ir-btn').forEach(b => b.onclick = () => { state.irSelected = b.dataset.ir; renderMain(); });
+      const rf = document.getElementById('rf_go'); if (rf) rf.onclick = () => { const v = (+document.getElementById('rf_s').value||0)/(+document.getElementById('rf_f').value||1); document.getElementById('rf_out').textContent = `Rf = ${v.toFixed(2)}`; };
+      const ar = document.getElementById('ar_go'); if (ar) ar.onclick = () => {
+        const t1=+document.getElementById('ar_t1').value, k1=+document.getElementById('ar_k1').value, t2=+document.getElementById('ar_t2').value, k2=+document.getElementById('ar_k2').value;
+        const slope = (Math.log(k2)-Math.log(k1))/((1/t2)-(1/t1)); document.getElementById('ar_out').textContent = `Slope = ${slope.toFixed(0)} K | Ea = ${((-slope*8.31)/1000).toFixed(2)} kJ mol⁻¹`;
+      };
+    }
+
+    function renderQualGame() {
+      const c = QUAL_CASES[state.qualIdx % QUAL_CASES.length];
+      return `
+        <div class="space-y-6">
+          <div class="flex justify-between items-center"><h1 class="text-2xl font-bold">🕵️ Qualitative Analysis Game</h1><button id="qNextBtn" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Next Sample</button></div>
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              <div class="p-3 rounded-xl bg-amber-500/10"><b>Flame test:</b> ${c.flame}</div>
+              <div class="p-3 rounded-xl bg-cyan-500/10"><b>NaOH(aq):</b> ${c.naoh}</div>
+              <div class="p-3 rounded-xl bg-indigo-500/10"><b>AgNO₃(aq):</b> ${c.agno3}</div>
+              <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800"><b>Heating:</b> ${c.heat}</div>
+            </div>
+            <div class="flex flex-wrap gap-2 text-sm">
+              <select id="qCat" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border"><option>Na⁺</option><option>K⁺</option><option>Ca²⁺</option><option>Cu²⁺</option></select>
+              <select id="qAn" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border"><option>Cl⁻</option><option>Br⁻</option><option>I⁻</option><option>CO₃²⁻</option></select>
+              <button id="qCheckBtn" class="px-5 py-2 rounded-xl bg-cyan-600 text-white font-semibold">Check</button>
+            </div>
+            <div id="qFb" class="hidden p-3 rounded-xl text-sm"></div>
+          </div>
+        </div>`;
+    }
+    function bindQualGame() {
+      const c = QUAL_CASES[state.qualIdx % QUAL_CASES.length];
+      document.getElementById('qNextBtn').onclick = () => { state.qualIdx++; renderMain(); };
+      document.getElementById('qCheckBtn').onclick = () => {
+        const fb = document.getElementById('qFb'); fb.classList.remove('hidden');
+        const ok = document.getElementById('qCat').value === c.cation && document.getElementById('qAn').value === c.anion;
+        fb.className = `p-3 rounded-xl text-sm ${ok?'bg-emerald-500/15 text-emerald-700':'bg-rose-500/15 text-rose-700'}`;
+        fb.textContent = ok ? `✓ Correct! ${c.cation} & ${c.anion}. ${c.hint}` : `✕ Try again. Hint: ${c.hint}`;
+      };
+    }
+
+    function renderSynthMap() {
+      const f = state.synthFilter, nodePos = Object.fromEntries(SYNTH_NODES.map(n => [n.id, n]));
+      const edges = SYNTH_EDGES.filter(e => f === 'all' || e.from === f || e.to === f);
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap justify-between items-center gap-3">
+            <h1 class="text-2xl font-bold">🗺️ Organic Synthesis Map</h1>
+            <select id="synthSel" class="px-3 py-2 rounded-xl text-sm bg-white dark:bg-slate-900 border"><option value="all">All nodes</option>${SYNTH_NODES.map(n=>`<option value="${n.id}" ${f===n.id?'selected':''}>${n.label}</option>`).join('')}</select>
+          </div>
+          <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border space-y-2">
+            ${edges.map(e => `<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 flex flex-wrap justify-between text-sm"><span><b>${nodePos[e.from].label} → ${nodePos[e.to].label}</b> (${e.mech})</span><span class="font-mono text-xs text-cyan-700 dark:text-cyan-300">${e.reagent} · ${e.cond}</span></div>`).join('')}
+          </div>
+        </div>`;
+    }
+    function bindSynthMap() { document.getElementById('synthSel').onchange = e => { state.synthFilter = e.target.value; renderMain(); }; }
+
+    function renderCurlyArrows() {
+      const m = state.mechTab;
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap justify-between items-center gap-3"><h1 class="text-2xl font-bold">🏹 Curly Arrows Mechanisms</h1>
+            <div class="flex gap-2 text-xs">
+              <button data-m="electrophilic" class="m-btn px-3 py-2 rounded-xl border ${m==='electrophilic'?'bg-cyan-600 text-white':'border-slate-300'}">Electrophilic Addition</button>
+              <button data-m="sn2" class="m-btn px-3 py-2 rounded-xl border ${m==='sn2'?'bg-cyan-600 text-white':'border-slate-300'}">SN2</button>
+              <button data-m="frs" class="m-btn px-3 py-2 rounded-xl border ${m==='frs'?'bg-cyan-600 text-white':'border-slate-300'}">Free Radical</button>
+            </div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border text-sm">
+            ${m==='electrophilic'?'<b>Alkene + HBr:</b> C=C π-bond attacks Hδ⁺ while H–Br heterolyses to Br⁻. Br⁻ then attacks the carbocation.':m==='sn2'?'<b>SN2 Backside Attack:</b> HO⁻ attacks carbon opposite to Br⁻ via a single concerted step with Walden inversion.':'<b>Free Radical Substitution (UV):</b> Initiation (Cl₂ → 2Cl·), Propagation (CH₄ + Cl· → ·CH₃ + HCl), Termination.'}
+          </div>
+        </div>`;
+    }
+    function bindCurlyArrows() { document.querySelectorAll('.m-btn').forEach(b => b.onclick = () => { state.mechTab = b.dataset.m; renderMain(); }); }
+
+    function renderCalcLab() {
+      return `
+        <div class="space-y-6"><h1 class="text-2xl font-bold">🧮 Molarity & s.f. Calculator</h1>
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border space-y-4 text-sm">
+            <div class="grid grid-cols-2 gap-3"><label>Molarity (mol dm⁻³) <input id="cm" type="number" step="any" value="0.100" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border"/></label><label>Volume (cm³) <input id="cv" type="number" step="any" value="25.0" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border"/></label></div>
+            <button id="cgo" class="px-5 py-2 rounded-xl bg-cyan-600 text-white font-semibold">Calculate Moles (n)</button>
+            <div id="cout" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 font-mono">n = 0.00250 mol (3 s.f.)</div>
+          </div>
+        </div>`;
+    }
+    function bindCalcLab() { document.getElementById('cgo').onclick = () => { const n = (+document.getElementById('cm').value||0) * ((+document.getElementById('cv').value||0)/1000); document.getElementById('cout').textContent = `n = ${n.toPrecision(3)} mol (3 s.f.)`; }; }
+
+    function renderDataBook() {
+      const a = HALF_CELLS.find(x => x.id === state.cellA) || HALF_CELLS[1], b = HALF_CELLS.find(x => x.id === state.cellB) || HALF_CELLS[4];
+      const cat = a.e0 >= b.e0 ? a : b, an = a.e0 >= b.e0 ? b : a;
+      return `
+        <div class="space-y-6"><h1 class="text-2xl font-bold">📖 E° Table & DSE Constants</h1>
+          <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border space-y-4 text-sm">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <label>Half-cell 1 <select id="ca" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border">${HALF_CELLS.map(h=>`<option value="${h.id}" ${h.id===a.id?'selected':''}>${h.eq} (${h.e0>=0?'+':''}${h.e0.toFixed(2)} V)</option>`).join('')}</select></label>
+              <label>Half-cell 2 <select id="cb" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border">${HALF_CELLS.map(h=>`<option value="${h.id}" ${h.id===b.id?'selected':''}>${h.eq} (${h.e0>=0?'+':''}${h.e0.toFixed(2)} V)</option>`).join('')}</select></label>
+            </div>
+            <div class="p-4 rounded-xl bg-cyan-500/10 font-mono"><b>Cathode (+):</b> ${cat.eq}<br><b>Anode (-):</b> ${an.ox} → ${an.red} + ne⁻<br><b>E°cell = ${(cat.e0-an.e0)>=0?'+':''}${(cat.e0-an.e0).toFixed(2)} V</b></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">${DSE_CONSTANTS.map(c=>`<div class="p-4 rounded-xl bg-white dark:bg-slate-900 border"><div class="text-xs text-slate-500">${c.name}</div><div class="font-mono font-bold text-indigo-600">${c.sym} = ${c.val}</div></div>`).join('')}</div>
+        </div>`;
+    }
+    function bindDataBook() {
+      document.getElementById('ca').onchange = e => { state.cellA = e.target.value; renderMain(); };
+      document.getElementById('cb').onchange = e => { state.cellB = e.target.value; renderMain(); };
+    }
+
+    function renderNotesLog() {
+      const q = state.logSearch.toLowerCase();
+      const items = state.customNotes.filter(n => (state.logTopic==='all'||n.topicId===state.logTopic) && (!q||n.title.toLowerCase().includes(q)||n.body.toLowerCase().includes(q)));
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap justify-between items-center gap-3"><h1 class="text-2xl font-bold">📒 Key Notes Bank (${state.customNotes.length})</h1><button onclick="openNotesDrawer()" class="px-4 py-2 rounded-xl bg-cyan-600 text-white text-xs font-semibold">➕ Add Note</button></div>
+          <div class="flex flex-wrap gap-2"><select id="lt" class="px-3 py-2 rounded-xl text-sm bg-white dark:bg-slate-900 border"><option value="all">All Topics</option>${SYLLABUS.map(s=>`<option value="${s.id}" ${state.logTopic===s.id?'selected':''}>${s.code}</option>`).join('')}</select><input id="ls" value="${escapeHtml(state.logSearch)}" placeholder="Search notes..." class="flex-1 px-3 py-2 rounded-xl text-sm bg-white dark:bg-slate-900 border"/></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${items.map(n=>`<div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border space-y-1.5"><div class="flex justify-between text-xs font-mono"><span class="text-indigo-600">${n.topicId.toUpperCase()} · ${n.type}</span><button data-dn="${n.id}" class="dn-btn text-rose-500">Delete</button></div><div class="font-bold text-sm">${escapeHtml(n.title)}</div><div class="text-xs text-slate-600 dark:text-slate-300 whitespace-pre-wrap">${escapeHtml(n.body)}</div></div>`).join('')}</div>
+        </div>`;
+    }
+    function bindNotesLog() {
+      document.getElementById('lt').onchange = e => { state.logTopic = e.target.value; renderMain(); };
+      document.getElementById('ls').oninput = e => { state.logSearch = e.target.value; renderMain(); };
+      document.querySelectorAll('.dn-btn').forEach(b => b.onclick = () => { state.customNotes = state.customNotes.filter(n => n.id !== b.dataset.dn); saveState(); renderMain(); });
+    }
+
+    function renderPeriodic() {
+      const sel = ELEMENTS.find(e => e.z === state.selectedZ) || ELEMENTS[5];
+      return `
+        <div class="space-y-6"><h1 class="text-2xl font-bold">⚛️ Periodic Table (1–36)</h1>
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border"><div class="text-xs font-mono text-cyan-600">Z=${sel.z} · Period ${sel.p} · Group ${sel.g}</div><div class="text-2xl font-bold">${sel.sym} <span class="text-sm font-mono text-slate-500">(${sel.mass})</span></div><div class="text-xs font-mono mt-1">Config: ${sel.cfg} | EN: ${sel.en||'—'} | Radius: ${sel.r} pm | IE₁: ${sel.ie} kJ mol⁻¹</div></div>
+          <div class="periodic-wrapper"><div class="periodic-grid">${Array.from({length:4}).map((_,pi)=>Array.from({length:18}).map((__,gi)=>{const el=ELEMENTS.find(x=>x.p===pi+1&&x.g===gi+1); return el?`<button data-z="${el.z}" class="el-btn p-1.5 rounded-lg border text-left ${CAT_STYLE[el.cat]} ${el.z===state.selectedZ?'ring-2 ring-cyan-500':''}"><div class="text-[9px] font-mono">${el.z}</div><div class="text-sm font-bold leading-none">${el.sym}</div></button>`:'<div></div>';}).join('')).join('')}</div></div>
+        </div>`;
+    }
+    function bindPeriodic() { document.querySelectorAll('.el-btn').forEach(b => b.onclick = () => { state.selectedZ = +b.dataset.z; renderMain(); }); }
+
+    function renderPlanner() {
+      const days = Math.max(0, Math.ceil((new Date(state.examDate+'T00:00:00').getTime()-Date.now())/86400000));
+      return `
+        <div class="space-y-6"><div class="flex flex-wrap justify-between items-center gap-3"><h1 class="text-2xl font-bold">🗓️ Study Planner & Export</h1><button id="expMd" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Export .md Notes</button></div>
+          <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border space-y-2 max-w-md"><label class="text-xs text-slate-500">DSE Exam Date</label><input id="ed" type="date" value="${state.examDate}" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border"/><div class="text-2xl font-mono font-bold text-amber-600">${days} days remaining</div></div>
+        </div>`;
+    }
+    function bindPlanner() {
+      document.getElementById('ed').onchange = e => { state.examDate = e.target.value; saveState(); renderMain(); };
+      document.getElementById('expMd').onclick = () => {
+        const lines = ['# HKDSE Chemistry Hub Pro (EN) Notes', ''];
+        state.customNotes.forEach(n => lines.push(`## [${n.topicId.toUpperCase()}] ${n.title}\n${n.body}\n`));
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/markdown'})); a.download = 'hkdse_chem_notes_en.md'; a.click();
+      };
+    }
+
+    function renderErrors() {
+      return `<div class="space-y-4"><h1 class="text-2xl font-bold">📓 Error Log (${state.errors.length})</h1>${state.errors.length?state.errors.map(e=>`<div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border text-sm"><b>${e.q}</b><div class="text-xs text-emerald-600 mt-1">${e.explain}</div></div>`).join(''):'<p class="text-sm text-slate-500">No mistakes logged yet. Complete a Timed Mock Exam to import mistakes.</p>'}</div>`;
+    }
+
+    function renderTopic(t) {
+      const done = state.completed.includes(t.id), notes = state.customNotes.filter(n => n.topicId === t.id);
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap justify-between items-center gap-3">
+            <div><div class="text-xs font-mono text-cyan-600">${t.code}</div><h1 class="text-2xl sm:text-3xl font-bold">${t.icon} ${t.title}</h1><p class="text-sm text-slate-500 mt-1">${t.summary}</p></div>
+            <button id="tdone" class="px-4 py-2 rounded-xl text-sm font-semibold ${done?'bg-emerald-600 text-white':'bg-slate-200 dark:bg-slate-800'}">${done?'✓ Completed':'Mark Complete'}</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border space-y-2"><b>Apparatus & Reagents</b><p><b>Apparatus:</b> ${t.apparatus}</p><p><b>Reagents:</b> ${t.reagents}</p><p><b>Colours:</b> ${t.colors}</p></div>
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border space-y-2"><b class="text-rose-600">Exam Traps & 5** Answer</b><p>${t.traps}</p><div class="p-3 rounded-xl bg-emerald-500/10 text-xs">${t.modelAnswer}</div></div>
+          </div>
+          ${notes.length?`<div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border space-y-2"><b>Merged Key Notes (${notes.length})</b>${notes.map(n=>`<div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 text-sm"><b>${escapeHtml(n.title)}</b><div class="text-xs text-slate-600 dark:text-slate-300 mt-1">${escapeHtml(n.body)}</div></div>`).join('')}</div>`:''}
+        </div>`;
+    }
+    function bindTopic(t) {
+      document.getElementById('tdone').onclick = () => {
+        if (state.completed.includes(t.id)) state.completed = state.completed.filter(x => x !== t.id); else state.completed.push(t.id);
+        saveState(); renderMain();
+      };
+    }
+
+    function initSidebar() {
+      document.getElementById('coreNav').innerHTML = SYLLABUS.filter(s => s.type==='core').map(t => `<button data-nav="topic:${t.id}" class="nav-btn w-full flex items-center gap-2 px-3 py-1.5 rounded-xl text-left text-xs hover:bg-slate-100 dark:hover:bg-slate-800"><span>${t.icon}</span><span class="truncate">${t.code} · ${t.title}</span></button>`).join('');
+      document.getElementById('electiveNav').innerHTML = SYLLABUS.filter(s => s.type==='elective').map(t => `<button data-nav="topic:${t.id}" class="nav-btn w-full flex items-center gap-2 px-3 py-1.5 rounded-xl text-left text-xs hover:bg-slate-100 dark:hover:bg-slate-800"><span>${t.icon}</span><span class="truncate">${t.code} · ${t.title}</span></button>`).join('');
+      document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => { switchView(b.dataset.nav); closeSidebar(); });
+    }
+
+    document.getElementById('menuToggle').onclick = () => { document.getElementById('sidebar').classList.toggle('-translate-x-full'); document.getElementById('sidebarOverlay').classList.toggle('hidden'); };
+    document.getElementById('sidebarOverlay').onclick = closeSidebar;
+    document.getElementById('themeToggle').onclick = () => { state.theme = state.theme==='dark'?'light':'dark'; document.documentElement.classList.toggle('dark', state.theme==='dark'); document.getElementById('themeIcon').textContent = state.theme==='dark'?'☀️':'🌙'; saveState(); };
+    document.getElementById('openNotesDrawerBtn').onclick = openNotesDrawer;
+    document.getElementById('closeNotesDrawerBtn').onclick = closeNotesDrawer;
+    document.getElementById('notesDrawerOverlay').onclick = closeNotesDrawer;
+    document.getElementById('quickNoteForm').onsubmit = e => {
+      e.preventDefault();
+      state.customNotes.unshift({ id:'n_'+Date.now(), topicId:document.getElementById('qNoteTopic').value, type:document.getElementById('qNoteType').value, title:document.getElementById('qNoteTitle').value.trim(), body:document.getElementById('qNoteBody').value.trim() });
+      e.target.reset(); saveState(); closeNotesDrawer(); renderMain(); toast('Note saved');
+    };
+    document.getElementById('restoreDefaultNotesBtn').onclick = () => { state.customNotes = DEFAULT_NOTES.map(n=>({...n})); saveState(); renderMain(); toast('Restored 30 default key notes'); };
+    document.getElementById('resetProgressBtn').onclick = () => { state.completed = []; state.errors = []; saveState(); renderMain(); toast('Progress reset'); };
+
+    loadState();
+    initSidebar();
+    renderMain();
+  </script>
+</body>
+</html>
